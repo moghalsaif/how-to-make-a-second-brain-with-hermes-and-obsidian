@@ -1,3 +1,5 @@
+![Second Brain Banner](assets/second-brain-banner.jpg)
+
 # Build a Second Brain with Hermes + Obsidian
 
 A complete guide to connecting your AI agent (Hermes) to an Obsidian vault for persistent memory, task management, content capture, and knowledge retrieval.
@@ -17,7 +19,9 @@ A complete guide to connecting your AI agent (Hermes) to an Obsidian vault for p
 - [Step 5: Create the List Manager Skill](#step-5-create-the-list-manager-skill)
 - [Step 6: Create Cron Jobs for Auto-Maintenance](#step-6-create-cron-jobs-for-auto-maintenance)
 - [Step 7: Tell Hermes Where Your Vault Is](#step-7-tell-hermes-where-your-vault-is)
-- [Step 8: Verify Everything Works](#step-8-verify-everything-works)
+- [Step 8: Connect Your Files With Wikilinks (Graph View)](#step-8-connect-your-files-with-wikilinks-graph-view)
+- [Step 9: Import Knowledge From Other AI Tools](#step-9-import-knowledge-from-other-ai-tools)
+- [Step 10: Verify Everything Works](#step-10-verify-everything-works)
 - [Using Your Second Brain](#using-your-second-brain)
 - [Customization Guide](#customization-guide)
 - [Troubleshooting](#troubleshooting)
@@ -41,15 +45,18 @@ A complete guide to connecting your AI agent (Hermes) to an Obsidian vault for p
 │  list-      │                         │   06 - Prefs     │
 │    manager  │                         │   07 - Tools     │
 │  skill      │                         │   08 - Network   │
-│             │                         │  /Lists/         │
-│  cron jobs  │                         │  /Journal/       │
-│  (auto-tag, │                         │                  │
-│   weekly    │                         │  Synced to       │
-│   review)   │                         │  iCloud/Phone    │
+│             │                         │   09 - Context   │
+│  cron jobs  │                         │  /Lists/         │
+│  (auto-tag, │                         │  /Journal/       │
+│   weekly    │                         │                  │
+│   review)   │                         │  Synced to       │
+│             │                         │  iCloud/Phone    │
 └─────────────┘                         └──────────────────┘
 ```
 
 **Key principle:** Files are the interface. Hermes reads and writes markdown files in your Obsidian vault. You read them in Obsidian on any device. No API needed — just a filepath.
+
+Files in the Second Brain are connected via `[[wikilinks]]`, creating a graph that lets you navigate related topics and see connections in Obsidian's Graph View.
 
 ---
 
@@ -72,6 +79,8 @@ By default, iCloud-synced Obsidian vaults live at:
 - **iOS/Android:** Inside the Obsidian app (iCloud syncs automatically)
 
 If you're not using iCloud, just use any local path like `~/Documents/Obsidian/YourVaultName/`.
+
+**⚠️ Common pitfall:** Your Mac Obsidian app might be pointed at a *different* path than your iCloud vault. Check this in Obsidian → Settings → About → "Vault path." If they don't match, files you write on your Mac won't appear on your phone. See [Troubleshooting](#both-vaults-dont-sync) for the fix.
 
 ---
 
@@ -111,27 +120,28 @@ mkdir -p "$VAULT/Projects"
 
 | Folder | Purpose |
 |---|---|
-| `Second Brain/` | Your core knowledge base — 8 indexed files |
+| `Second Brain/` | Your core knowledge base — 9 indexed files |
 | `Lists/` | Actionable lists (shopping, books, goals, etc.) |
 | `Journal/` | Daily notes, auto-captured thoughts |
 | `Projects/` | In-depth project docs (optional) |
 
-### The 8 Second Brain files
+### The 9 Second Brain files
 
-These are the knowledge index. Keep them lean — they get read by Hermes every session:
+These are your knowledge index. Keep them lean — they get read by Hermes every session:
 
 | # | File | What it holds |
 |---|---|---|
-| 01 | `About Me.md` | Bio, identity, personal facts |
-| 02 | `Career & Resume.md` | Work history, skills, target roles |
-| 03 | `Projects.md` | Shipped and in-progress projects |
-| 04 | `Goals & Tasks.md` | Priorities, deadlines, milestones |
-| 05 | `Ideas.md` | Half-formed concepts, idea vault |
-| 06 | `Preferences.md` | Work style, communication preferences, pet peeves |
-| 07 | `Setup & Tools.md` | Dev environment, tools, accounts |
-| 08 | `Contacts & Network.md` | People, communities, events |
+| 01 | `01 - About Me.md` | Bio, identity, personal facts, handles |
+| 02 | `02 - Career & Resume.md` | Work history, skills, target roles, resume corrections |
+| 03 | `03 - Projects.md` | Shipped and in-progress projects |
+| 04 | `04 - Goals & Tasks.md` | Priorities, deadlines, milestones, education targets |
+| 05 | `05 - Ideas.md` | Half-formed concepts, idea vault |
+| 06 | `06 - Preferences.md` | Work style, communication, learning, pet peeves |
+| 07 | `07 - Setup & Tools.md` | Dev environment, tools, accounts, vault info |
+| 08 | `08 - Contacts & Network.md` | People, communities, events, speaking engagements |
+| 09 | `09 - Context Import.md` | Prompts for exporting knowledge from other AI tools |
 
-The naming convention (`01 - `, `02 - `) keeps them sorted alphabetically in Obsidian's file explorer.
+The naming convention (`01 - `, `02 - `) keeps them sorted alphabetically in Obsidian's file explorer. The numbers don't imply priority — they're just navigation.
 
 ---
 
@@ -145,7 +155,7 @@ Hermes uses a `memory` tool to store durable facts that persist across sessions.
 # Example — save your vault path
 hermes memory add \
   "Obsidian vault is at ~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Obsidian Vault/" \
-  "Second Brain files are under 'Second Brain/' as 01-*.md through 08-*.md"
+  "Second Brain files are under 'Second Brain/' as 01-*.md through 09-*.md"
 
 # Example — save the list manager skill convention
 hermes memory add \
@@ -170,6 +180,7 @@ Hermes supports profiles — separate configs, skills, and cron jobs per context
 
 skills:
   - list-manager
+  - context-import
 
 cron:
   enabled: true
@@ -199,11 +210,14 @@ The list manager is the most important skill for Second Brain workflows. It's wh
 ```bash
 # Copy the list-manager skill to your Hermes profile
 cp -r skills/list-manager ~/.hermes/skills/list-manager/
+
+# Also copy the context-import skill for cross-tool knowledge imports
+cp -r skills/context-import ~/.hermes/skills/context-import/
 ```
 
 **Or create it manually:**
 
-Your `SKILL.md` should teach Hermes to:
+Your `list-manager/SKILL.md` should teach Hermes to:
 
 1. **Create lists** — write markdown files with `- [ ]` checkboxes
 2. **Read lists** — open existing list files
@@ -226,7 +240,7 @@ Runs daily — scans your `Journal/` folder and suggests tags/organization:
 hermes cron create \
   --name "daily-tag-scan" \
   --schedule "0 8 * * *" \
-  --prompt "Scan the Journal/ folder in my Obsidian vault for unorganized notes. For each note, suggest which Second Brain file it belongs in (01-08) and extract key facts. Write a one-line summary at the top of each note."
+  --prompt "Scan the Journal/ folder in my Obsidian vault for unorganized notes. For each note, suggest which Second Brain file it belongs in (01-09) and extract key facts. Write a one-line summary at the top of each note."
 ```
 
 ### Weekly brain dump review
@@ -251,6 +265,8 @@ hermes cron create \
   --prompt "Review all Second Brain files and Lists/ for items marked [x] (completed) or that are >30 days stale. Archive completed items to a 'Completed' section. Remove entries that are empty or no longer relevant."
 ```
 
+See [`cron-examples.md`](cron-examples.md) for more scheduling patterns.
+
 ---
 
 ## Step 7: Tell Hermes Where Your Vault Is
@@ -270,7 +286,58 @@ hermes memory add "Obsidian vault path: $OBSIDIAN_VAULT_PATH" target=memory
 
 ---
 
-## Step 8: Verify Everything Works
+## Step 8: Connect Your Files With Wikilinks (Graph View)
+
+Obsidian's **Graph View** (`Cmd+G`) shows how your notes connect to each other. To make it useful, add `[[wikilinks]]` at the bottom of each Second Brain file pointing to related files:
+
+```markdown
+---
+
+**Connected Nodes:** [[02 - Career & Resume]] · [[03 - Projects]] · [[04 - Goals & Tasks]] | Lists: [[Lists/dubai-job-targets]] · [[Lists/idea-vault]]
+```
+
+### Recommended link map
+
+| File | Links to |
+|---|---|
+| `01 - About Me` | Career, Projects, Goals, Preferences, Contacts |
+| `02 - Career & Resume` | About Me, Projects, Goals, Contacts |
+| `03 - Projects` | Career, Goals, Ideas, Setup & Tools |
+| `04 - Goals & Tasks` | About Me, Career, Projects, Ideas, Contacts |
+| `05 - Ideas` | Projects, Goals |
+| `06 - Preferences` | About Me, Setup & Tools |
+| `07 - Setup & Tools` | Projects, Preferences |
+| `08 - Contacts & Network` | About Me, Career, Projects, Goals |
+| `09 - Context Import` | Setup & Tools, About Me |
+
+This creates a connected graph where you can click through related files and see thematic clusters. Update these links whenever you add a new file.
+
+---
+
+## Step 9: Import Knowledge From Other AI Tools
+
+If you've been using Claude, ChatGPT, Gemini, or Grok, they might know things about you that Hermes doesn't. Use the **Context Import** workflow to extract and merge that knowledge.
+
+### What you need
+
+- The `context-import` skill from this repo (`skills/context-import/`)
+- The prompts from [`prompts/context-export-prompts.md`](prompts/context-export-prompts.md)
+
+### How it works
+
+1. Paste the appropriate prompt into each AI tool you've used
+2. Collect the responses into a single markdown file
+3. Send the file to Hermes — the skill automatically:
+   - Identifies which sections have useful data vs. empty/duplicate
+   - Extracts new facts, corrections, and confirmations
+   - Writes only new/changed info to the right Second Brain file
+   - Skips philosophical analysis, opinions, and uncertain data
+
+This is useful when switching AI assistants or consolidating 6 months of scattered context into one place.
+
+---
+
+## Step 10: Verify Everything Works
 
 ### Test reading
 
@@ -290,6 +357,10 @@ Then open Obsidian and check if the file appeared.
 hermes cron list  # Should show your scheduled jobs
 hermes cron run --job-id <id>  # Test manually
 ```
+
+### Test graph view
+
+Open Obsidian → `Cmd+G` (Graph View). You should see connected nodes between your Second Brain files. If files appear as isolated islands, add `[[wikilinks]]` to connect them (see [Step 8](#step-8-connect-your-files-with-wikilinks-graph-view)).
 
 ### Test the full cycle
 
@@ -313,12 +384,13 @@ hermes cron run --job-id <id>  # Test manually
 | "Review my week" | Reads Journal + Goals, summarizes progress |
 | "Capture this thought:..." | Creates a dated note in `Journal/` |
 | "Who do I know at Stripe?" | Searches `08 - Contacts.md` |
+| "I have a context export from ChatGPT to import" | Runs the context-import skill on the file |
 
 ### Content types that work well
 
 - **Quick captures** → Journal/ (dated notes you tag later)
 - **Actionable items** → Lists/ (checkboxes you can tick off)
-- **Structured knowledge** → Second Brain/ (the 8 indexed files)
+- **Structured knowledge** → Second Brain/ (the 9 indexed files)
 - **Deep dives** → Projects/ (one file per project)
 
 ---
@@ -327,7 +399,7 @@ hermes cron run --job-id <id>  # Test manually
 
 ### Different folder structures
 
-Not everyone needs 8 files. Common alternatives:
+Not everyone needs 9 files. Common alternatives:
 
 **Minimalist (3 files):**
 ```
@@ -375,6 +447,8 @@ Second Brain/
 | `30 18 * * 5` | Every Friday at 6:30 PM |
 | `0 0 1 */3 *` | First of every quarter |
 
+See [`cron-examples.md`](cron-examples.md) for more.
+
 ---
 
 ## Troubleshooting
@@ -391,6 +465,16 @@ ls "$OBSIDIAN_VAULT_PATH"
 ### "Changes don't show up on my phone"
 
 **Fix:** iCloud sync can be slow. Open Obsidian on your phone and pull-to-refresh the file list. Check Obsidian Settings → About → "Sync status."
+
+### <a name="both-vaults-dont-sync"></a>"Mac and iPhone show different vaults"
+
+This happens when your Mac Obsidian is pointed at a *local* path (e.g., `~/Documents/Obsidian Vault`) while your iPhone uses the iCloud path. The AI writes to whichever path it knows — and the other device never sees the changes.
+
+**Fix:** Point both devices to the **same vault**:
+
+> On Mac: Open Obsidian → **File → Open another vault → Open folder as vault** → browse to `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Obsidian Vault`
+
+Then update your `OBSIDIAN_VAULT_PATH` environment variable to match.
 
 ### "Cron job didn't run"
 
@@ -429,30 +513,37 @@ Not:
 * [ ] This won't render as a checkbox in Obsidian
 ```
 
+### "Graph View shows isolated files with no connections"
+
+**Fix:** Add `[[wikilinks]]` to connect files (see [Step 8](#step-8-connect-your-files-with-wikilinks-graph-view)). Each file should link to at least 2-3 related files.
+
 ---
 
 ## Architecture Summary
 
 ```
-┌─────────────────────────────────────────────────────┐
-│                  Your Second Brain                   │
-│                                                      │
-│  ┌─────────────┐    ┌─────────────┐                  │
-│  │   Obsidian   │◀──▶│  iCloud/     │◀── Phone App  │
-│  │   Desktop    │    │  Sync       │                  │
-│  └──────┬───────┘    └─────────────┘                  │
-│         │                                              │
-│  ┌──────▼───────┐    ┌─────────────┐                  │
-│  │   Markdown   │◀──▶│  Hermes AI  │  ┌───────────┐  │
-│  │   Files      │    │  Agent      │  │  Cron Jobs │  │
-│  └──────────────┘    └──────┬──────┘  └───────────┘  │
-│                             │                          │
-│                      ┌──────▼──────┐                  │
-│                      │  list-      │                  │
-│                      │  manager    │                  │
-│                      │  skill      │                  │
-│                      └─────────────┘                  │
-└─────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────┐
+│                     Your Second Brain                    │
+│                                                          │
+│  ┌─────────────┐    ┌─────────────┐    ┌───────────┐   │
+│  │   Obsidian   │◀──▶│  iCloud/     │◀──▶ Phone     │   │
+│  │   Desktop    │    │  Sync       │    │ App       │   │
+│  └──────┬───────┘    └─────────────┘    └───────────┘   │
+│         │                                                │
+│  ┌──────▼───────┐    ┌─────────────┐    ┌───────────┐   │
+│  │   Markdown   │◀──▶│  Hermes AI  │    │  context- │   │
+│  │   Files      │    │  Agent      │    │  import   │   │
+│  ├──────────────┤    ├─────────────┤    │  skill    │   │
+│  │ [[wikilinks]] │   │  list-      │    └───────────┘   │
+│  │ graph view   │    │  manager    │                    │
+│  └──────────────┘    │  skill      │                    │
+│                      │  cron jobs  │                    │
+│                      └─────────────┘                    │
+│                                                          │
+│   9 indexed files + Lists + Journal                      │
+|   connected by [[wikilinks]] for                          │
+│   Obsidian Graph View                                   │
+└─────────────────────────────────────────────────────────┘
 ```
 
 **The data stays on your machine.** Nothing leaves your vault unless you explicitly push it to a remote (git, iCloud, etc.). Hermes reads/writes local files — it doesn't upload your brain to a server.
