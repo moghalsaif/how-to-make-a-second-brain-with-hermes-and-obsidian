@@ -1,0 +1,8 @@
+# Example: ~/.hermes/.env
+# Environment variables Hermes uses to find your vault
+
+# Path to your Obsidian vault (change to your actual path)
+OBSIDIAN_VAULT_PATH="$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents/Obsidian Vault"
+
+# Optional: override the user's home directory
+# HERMES_HOME="$HOME/.hermes"

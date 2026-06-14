@@ -1,0 +1,40 @@
+# Example: ~/.hermes/config.yaml
+# This is what your Hermes config looks like with Obsidian Second Brain enabled.
+
+profile: default
+
+# ---------------------------------------------------------------------------
+# Skills — load these into every session
+# ---------------------------------------------------------------------------
+skills:
+  - list-manager           # <-- the Obsidian list manager (critical)
+  # Add more skills here as you build them
+
+# ---------------------------------------------------------------------------
+# Cron — scheduled jobs
+# ---------------------------------------------------------------------------
+cron:
+  enabled: true            # Master switch for all cron jobs
+
+# ---------------------------------------------------------------------------
+# Toolsets — which tools Hermes can use
+# ---------------------------------------------------------------------------
+toolsets:
+  - file                   # read/write files (needed for Obsidian)
+  - terminal               # shell commands
+  - cronjob                # schedule recurring jobs
+  - search                 # file search (grep inside vault)
+  - web                    # internet access (optional)
+
+# ---------------------------------------------------------------------------
+# Memory
+# ---------------------------------------------------------------------------
+memory:
+  enabled: true
+
+# ---------------------------------------------------------------------------
+# Provider — which LLM Hermes uses
+# ---------------------------------------------------------------------------
+provider:
+  name: openrouter
+  model: anthropic/claude-sonnet-4
