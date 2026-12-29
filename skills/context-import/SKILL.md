@@ -34,7 +34,6 @@ For each fact in the export:
 | Category | Example |
 |---|---|
 | **Correction** | Title is "AI Consultant" not "founder" |
-| **New fact** | User has an incoming Deloitte offer |
 | **Confirmation** | X handle is @moghalsaifa |
 | **Uncertain/Inferred** | Marked [UNCERTAIN] — verify with user |
 | **Noise** | Philosophical analysis, opinions, gpt advice — skip |
